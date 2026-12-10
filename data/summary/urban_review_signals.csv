@@ -1,0 +1,7 @@
+brand,urban_context,grid_count,positive_signal,negative_signal,balanced_signal,no_signal
+alfamart,low,170427,855,290,57,169225
+alfamart,transition,341579,36247,20115,1562,283655
+alfamart,high,173312,68472,50573,1285,52982
+indomaret,low,170427,430,269,53,169675
+indomaret,transition,341579,28712,11595,2256,299016
+indomaret,high,173312,64736,31085,4921,72570

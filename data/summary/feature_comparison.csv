@@ -1,0 +1,5 @@
+brand,algorithm,ap_x1_x25,ap_x1_x26,ap_x1_x35
+alfamart,xgboost,0.048773,0.048901,0.049387
+alfamart,geoxgboost,0.026491,0.025946,0.026132
+indomaret,xgboost,0.049373,0.049361,0.051131
+indomaret,geoxgboost,0.025995,0.025961,0.026004

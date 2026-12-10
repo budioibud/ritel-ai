@@ -1,0 +1,11 @@
+brand,model_key,phase,evaluation_split,n_evaluated,accuracy,macro_precision,macro_recall,macro_f1
+alfamart,indobert_ready_made,ready_made,validation,225,0.742222,0.672234,0.663492,0.664590
+alfamart,indoroberta_ready_made,ready_made,validation,225,0.746667,0.732410,0.688079,0.696264
+alfamart,indobert_finetuned,fine_tuned,validation,225,0.862222,0.823024,0.809691,0.815232
+alfamart,indoroberta_finetuned,fine_tuned,validation,225,0.831111,0.802121,0.754592,0.766333
+alfamart,indobert_finetuned,fine_tuned_selected,test,225,0.813333,0.760559,0.745160,0.749720
+indomaret,indobert_ready_made,ready_made,validation,225,0.680000,0.665654,0.664641,0.637235
+indomaret,indoroberta_ready_made,ready_made,validation,225,0.711111,0.733073,0.697736,0.681134
+indomaret,indobert_finetuned,fine_tuned,validation,225,0.777778,0.780611,0.769479,0.767478
+indomaret,indoroberta_finetuned,fine_tuned,validation,225,0.848889,0.846019,0.846208,0.845507
+indomaret,indoroberta_finetuned,fine_tuned_selected,test,225,0.831111,0.830711,0.828040,0.827799

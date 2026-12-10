@@ -1,0 +1,13 @@
+brand,algorithm,top_percent,candidate_grids,x26_in_top7,reviews_in_top7,most_frequent_review_feature
+alfamart,xgboost,1,6233,1420,839,X32
+alfamart,xgboost,5,31161,4141,6236,X32
+alfamart,xgboost,10,62322,5820,11743,X32
+alfamart,geoxgboost,1,6233,0,117,X32
+alfamart,geoxgboost,5,31161,0,816,X32
+alfamart,geoxgboost,10,62322,0,1553,X32
+indomaret,xgboost,1,6259,54,1294,X32
+indomaret,xgboost,5,31295,231,6302,X32
+indomaret,xgboost,10,62589,692,11454,X32
+indomaret,geoxgboost,1,6259,172,345,X28
+indomaret,geoxgboost,5,31295,838,1523,X28
+indomaret,geoxgboost,10,62589,1458,2672,X35

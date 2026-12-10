@@ -1,0 +1,5 @@
+brand,algorithm,completed_trials,pruned_trials,failed_trials,best_trial_number,validation_ap
+alfamart,xgboost,18,2,0,15,0.054749
+alfamart,geoxgboost,18,2,0,16,0.043182
+indomaret,xgboost,12,8,0,14,0.055375
+indomaret,geoxgboost,17,3,0,17,0.044687

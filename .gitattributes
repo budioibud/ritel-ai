@@ -1,0 +1,3 @@
+# The manifest covers the exact UTF-8 bytes, also on Windows.
+data/summary/*.csv text eol=lf
+data/checksums.sha256 text eol=lf

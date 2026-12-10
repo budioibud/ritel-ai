@@ -1,0 +1,5 @@
+brand,algorithm,n_candidates,n_adj_edges,mean_adj_neighbors,median_adj_neighbors,pct_isolated,n_components,components_per_1000,mean_component_size,median_component_size,max_component_size,pct_in_component_ge_4,pct_in_component_ge_10
+alfamart,xgboost,62322,150550,4.831,5.0,1.271,3061,49.116,20.360,5.0,8826,96.571,90.318
+alfamart,geoxgboost,62322,156235,5.014,5.0,0.961,2455,39.392,25.386,5.0,10276,97.396,91.886
+indomaret,xgboost,62589,147451,4.712,5.0,1.007,2473,39.512,25.309,6.0,8202,97.492,92.245
+indomaret,geoxgboost,62589,151352,4.836,5.0,1.184,2682,42.851,23.337,4.0,14952,96.932,91.021

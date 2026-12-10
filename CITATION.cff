@@ -1,32 +1,18 @@
 cff-version: 1.2.0
+message: "Please cite this aggregate dataset and identify the Git commit used in your analysis."
 type: dataset
-title: "RitelAI: Retail Location Suitability Assessment for Jabodetabek"
-abstract: "Processed spatial dataset for machine learning-based suitability assessment of retail expansion locations (Alfamart and Indomaret) in the Jakarta-Bogor-Depok-Tangerang metropolitan area. Includes 35 spatial predictors per 100×100 m grid cell, outlet-level sentiment aggregation, development-holdout partition, and candidate locations with SHAP explanations."
+title: "RitelAI: Integrating Geospatial Data and Consumer Sentiment for Retail Store Location Recommendation in Greater Jakarta"
 authors:
-  - family-names: Carto
-    given-names: Budi
-keywords:
-  - machine-learning
-  - retail
-  - location-analysis
-  - spatial-analysis
-  - xgboost
-  - geospatial
-  - gis
-  - site-selection
-  - indonesia
-  - jabodetabek
+  - family-names: Nugroho
+    given-names: Budi Prasetyo
+  - family-names: Gunawan
+    given-names: Alexander Agung Santoso
+abstract: "Aggregate results for location screening, review classification, candidate connectivity and model interpretation in Greater Jakarta."
+repository-code: "https://github.com/budioibud/ritel-ai"
+url: "https://github.com/budioibud/ritel-ai"
 license: CC-BY-4.0
-repository-code: "https://github.com/budi-carto/ritelai-jabodetabek"
-repository-artifact: "https://doi.org/10.5281/zenodo.XXXXX"
-version: "1.0.0"
-date-released: 2024-09-20
-contact:
-  - email: budi.carto@example.com
-references:
-  - authors:
-      - family-names: Carto
-        given-names: Budi
-    title: "RitelAI: Machine Learning-Based Retail Suitability Assessment for Jabodetabek"
-    journal: "IAENG Transactions on Engineering Sciences"
-    year: 2024
+keywords:
+  - retail site recommendation
+  - consumer sentiment
+  - explainable GeoAI
+  - spatial cross-validation

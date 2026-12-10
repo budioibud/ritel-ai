@@ -1,0 +1,5 @@
+brand,algorithm,average_precision,roc_auc,precision_top5,recall_top5
+alfamart,xgboost,0.049913,0.914025,0.052325,0.491781
+alfamart,geoxgboost,0.044429,0.905022,0.045912,0.431507
+indomaret,xgboost,0.053683,0.919591,0.052532,0.517241
+indomaret,geoxgboost,0.044996,0.903668,0.045382,0.446839

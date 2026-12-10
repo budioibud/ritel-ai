@@ -1,318 +1,62 @@
-# RitelAI: Explainable GeoAI for Retail Site Recommendation in Greater Jakarta
+# RitelAI | Retail site screening in Greater Jakarta
 
-RitelAI is a spatial decision-support dataset and model-output repository for identifying and interpreting candidate retail locations for **Alfamart** and **Indomaret** across **Greater Jakarta (Jabodetabek: Jakarta, Bogor, Depok, Tangerang, and Bekasi)**.
+How much of the existing store network can a planner find by inspecting just 5% of a citywide grid ranking? In Greater Jakarta, XGBoost recovered **359 of 730 Alfamart grids** and **360 of 696 Indomaret grids** with a store in the test areas. Those counts correspond to 49.18% and 51.72% recall.
 
-The study uses a uniform **100 × 100 m grid**, geospatial predictors, same-brand outlet-network context, and review-derived consumer sentiment features. It compares **XGBoost** and **GeoXGBoost** under spatially blocked, leakage-aware evaluation and publishes full-grid prediction outputs together with model-comparison layers.
+This repository accompanies *RitelAI: Integrating Geospatial Data and Consumer Sentiment for Retail Store Location Recommendation in Greater Jakarta* by Budi Prasetyo Nugroho and Alexander Agung Santoso Gunawan.
 
-> **Important:** RitelAI produces **relative location-ranking scores** for preliminary screening. It does **not** predict profitability, revenue, store survival, or commercial success, and it does not replace field survey, parcel availability checks, legal/zoning review, technical assessment, or financial feasibility analysis.
+[Explore the WebGIS](https://www.geoairitel.budi-carto.my.id/) · [Browse the 11 CSV tables](data/summary/) · [Read the data guide](data/README.md) · [Check the results](REPRODUCE.md)
 
-**Associated manuscript:**  
-*RitelAI: Integrating Geospatial Data and Consumer Sentiment for Retail Store Location Recommendation in Greater Jakarta*  
-Prepared for submission to the **IAENG International Journal of Computer Science (IJCS)**.
+## What you can do here
 
----
+- Compare XGBoost and GeoXGBoost at screening budgets of 1%, 5% and 10%.
+- Check which sentiment classifier was selected for each chain and how often reviews appear among the strongest local drivers.
+- Compare the size and connectivity of candidate areas after applying the distance rule for new stores.
 
-## Repository Contents
+The release contains **76 aggregate records in 11 CSV files**, a predictor dictionary and a Python validation script. The CSVs come from saved outputs in four executed research notebooks. Full GeoPackages, per-grid predictions, fitted models, notebooks, source rasters and individual reviews are outside this release. The available tables support checking the reported results. Retraining requires the original research inputs.
 
-The dataset release uses the following files under `data/`:
+## How to read the test results
 
-| File | Description |
-|---|---|
-| `full_grid_xgboost_x1_x35_alfamart.gpkg` | Full-grid XGBoost output for Alfamart using X1–X35 |
-| `full_grid_geoxgboost_x1_x35_alfamart.gpkg` | Full-grid GeoXGBoost output for Alfamart using X1–X35 |
-| `full_grid_xgboost_x1_x35_indomaret.gpkg` | Full-grid XGBoost output for Indomaret using X1–X35 |
-| `full_grid_geoxgboost_x1_x35_indomaret.gpkg` | Full-grid GeoXGBoost output for Indomaret using X1–X35 |
-| `alfamart_xgboost_vs_geoxgboost_x1_x35_comparison.gpkg` | Spatial comparison of Alfamart XGBoost and GeoXGBoost outputs |
-| `indomaret_xgboost_vs_geoxgboost_x1_x35_comparison.gpkg` | Spatial comparison of Indomaret XGBoost and GeoXGBoost outputs |
-| `01_clean_review_alfamart.csv` | Cleaned Alfamart review corpus used in the sentiment workflow |
-| `01_clean_review_indomaret.csv` | Cleaned Indomaret review corpus used in the sentiment workflow |
-| `07_dataset_retail_aggregated_X27_X35_JOINED_FINAL_alfamart.csv` | Final outlet-level Alfamart rating/sentiment features X27–X35 |
-| `07_dataset_retail_aggregated_X27_X35_JOINED_FINAL_indomaret.csv` | Final outlet-level Indomaret rating/sentiment features X27–X35 |
+The unit is a 100 × 100 m grid cell. A positive grid contains at least one mapped outlet of the brand. Several stores in the same grid count once. The two models for a brand inspect the same number of grids, although their lists may contain different locations.
 
-Predictor definitions are documented in [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md).
+| Brand | Model | Grids inspected | Outlet grids found | Recall | Precision |
+|---|---|---:|---:|---:|---:|
+| Alfamart | XGBoost | 6,861 | 359 of 730 | 49.18% | 5.23% |
+| Alfamart | GeoXGBoost | 6,861 | 315 of 730 | 43.15% | 4.59% |
+| Indomaret | XGBoost | 6,853 | 360 of 696 | 51.72% | 5.25% |
+| Indomaret | GeoXGBoost | 6,853 | 311 of 696 | 44.68% | 4.54% |
 
----
+Source data are in [test_screening.csv](data/summary/test_screening.csv). Recall divides the number found by all positive grids in the test area. Precision divides it by the number inspected. For example, 359 / 730 measures coverage of known Alfamart locations, while 359 / 6,861 measures the concentration of known locations on the shortlist.
 
-## Quick Start
+Only about one in 200 test grids contains an outlet. At the 5% budget, the XGBoost shortlists concentrate those grids by about ten times compared with random selection. A grid without an existing outlet may still be suitable for a future store. The study has no sales, profit or closure labels.
 
-```python
-from pathlib import Path
-import pandas as pd
-import geopandas as gpd
+## From the study area to the shortlist
 
-DATA = Path("data")
+1. **Build the grid.** The Greater Jakarta study area covers Jakarta, Bogor, Depok, Tangerang and Bekasi. The 685,318 cells are grouped into 7,278 spatial blocks of 1 × 1 km. The [predictor dictionary](DATA_DICTIONARY.md) describes geospatial conditions (X1–X25), same-brand outlet counts within 500 m (X26), and rating and sentiment features (X27–X35).
+2. **Classify reviews.** The review workflow uses separate training, validation and test samples in a 70/15/15 split. Validation macro-F1 selected IndoBERT for Alfamart and IndoRoBERTa for Indomaret. The two models classified 118,604 and 74,437 deduplicated reviews, respectively. A review can mention several aspects, each of which inherits the polarity of the entire review.
+3. **Train and validate location models.** For each brand, 5,822 blocks form the development set and 1,456 form the test set. Four development groups supply the training data while a fifth provides validation data. Each group serves once for validation. Outlet counts and review features are rebuilt from training areas, excluding each training grid’s own outlets. Optuna compares settings using the combined validation predictions.
+4. **Compare on the test areas.** Average precision determines the algorithm choice for each brand. Recall at a fixed budget describes how many locations a team would recover. The test data also informed algorithm selection, so a new region or period is needed for an independent estimate of the selected model’s performance.
+5. **Map potential sites.** Both models are refitted using a sample from the full study area. The candidate pool excludes occupied grids and centroids within 250 m of a same-brand outlet. Each model then ranks eligible grids. The resulting lists are nested, so the top 1% is part of the top 5% and 10%.
 
-# Full-grid prediction outputs
-alfa_xgb = gpd.read_file(DATA / "full_grid_xgboost_x1_x35_alfamart.gpkg")
-alfa_gxgb = gpd.read_file(DATA / "full_grid_geoxgboost_x1_x35_alfamart.gpkg")
-indo_xgb = gpd.read_file(DATA / "full_grid_xgboost_x1_x35_indomaret.gpkg")
-indo_gxgb = gpd.read_file(DATA / "full_grid_geoxgboost_x1_x35_indomaret.gpkg")
+## Why the map can tell a different story
 
-# Model-comparison layers
-alfa_comparison = gpd.read_file(DATA / "alfamart_xgboost_vs_geoxgboost_x1_x35_comparison.gpkg")
-indo_comparison = gpd.read_file(DATA / "indomaret_xgboost_vs_geoxgboost_x1_x35_comparison.gpkg")
+The 5% **test** list above includes existing outlets. The 5% **candidate** list contains 31,161 eligible Alfamart grids or 31,295 eligible Indomaret grids per model. These two exercises have different denominators and answer different questions.
 
-# Cleaned review corpora
-reviews_alfa = pd.read_csv(DATA / "01_clean_review_alfamart.csv")
-reviews_indo = pd.read_csv(DATA / "01_clean_review_indomaret.csv")
+For Alfamart, GeoXGBoost grouped more candidates together and left fewer isolated cells. That may help a survey team visit several adjoining sites in a single trip. For Indomaret, GeoXGBoost produced both more neighbors per grid and more isolated sites. The [connectivity table](data/summary/connectivity.csv) captures both patterns.
 
-# Final aggregated sentiment/rating features
-sentiment_alfa = pd.read_csv(DATA / "07_dataset_retail_aggregated_X27_X35_JOINED_FINAL_alfamart.csv")
-sentiment_indo = pd.read_csv(DATA / "07_dataset_retail_aggregated_X27_X35_JOINED_FINAL_indomaret.csv")
+Main-road access and competitor proximity often carry more weight than reviews. A rating or sentiment feature appeared among the seven largest local contributions for 18.84% of Alfamart and 18.30% of Indomaret XGBoost candidates in the top 10%. XGBoost uses direct TreeSHAP. GeoXGBoost uses a fitted surrogate. [Local driver counts](data/summary/local_drivers.csv) summarize model behavior and cannot establish the effect of opening a store.
 
-print(alfa_xgb.shape)
-print(alfa_xgb.columns.tolist())
+## Check the data
+
+Download or clone this repository, open a terminal at its root, and run the following command with Python 3.9 or newer. The checker uses the standard library and works offline.
+
+```shell
+python tools/check_results.py
 ```
 
-To inspect GeoPackage layers before loading:
+On Windows, `py -3 tools/check_results.py` also works. The checker verifies the file hashes, recalculates precision, recall and lift from counts, and checks agreement across the model, driver and connectivity tables. See [reproduction notes](REPRODUCE.md) for source versions and the distinction between cached split counts and actual test results.
 
-```python
-import geopandas as gpd
-print(gpd.list_layers("data/full_grid_xgboost_x1_x35_alfamart.gpkg"))
-```
+## Use and citation
 
----
+A suitability score is a relative ranking. Before committing to a location, check access from the street, parcel availability, parking, local competition, rent, zoning, flood risk and operating costs.
 
-## Study Design
-
-The study contains **685,318 grid cells**, each measuring **100 × 100 m**.
-
-The empirical target is **presence–background**:
-
-- `1` = the grid contains at least one mapped outlet of the modeled brand;
-- `0` = background grid.
-
-| Brand | Total grids | Positive grids | Prevalence |
-|---|---:|---:|---:|
-| Alfamart | 685,318 | 3,632 | 0.530% |
-| Indomaret | 685,318 | 3,481 | 0.508% |
-
-The target represents the spatial pattern of the historical outlet network. It does **not** distinguish profitable from underperforming stores, and background cells are not verified commercial failures.
-
----
-
-## Predictor Groups
-
-RitelAI uses **35 predictors (X1–X35)**:
-
-| Range | Predictor group |
-|---|---|
-| X1–X2 | Physical environment and land use |
-| X3–X6 | Accessibility and transport |
-| X7–X9 | Economic and demographic proxies |
-| X10–X12 | Market-demand proxies |
-| X13–X23 | Functional-area / POI variables |
-| X24–X25 | Competitor structure |
-| X26 | Same-brand outlet count within 500 m |
-| X27–X35 | Consumer rating and sentiment features |
-
-**X26** is interpreted as same-brand network context rather than a universally beneficial agglomeration variable because it can encode demand concentration, network coverage, saturation, or possible cannibalization.
-
-The review-derived features are:
-
-| Feature | Description |
-|---|---|
-| X27 | Mean stock-related sentiment |
-| X28 | Mean queue/cashier-related sentiment |
-| X29 | Mean price-related sentiment |
-| X30 | Mean service-related sentiment |
-| X31 | Mean rating in the most recent 12 months, with fallback to all valid ratings |
-| X32 | Change in stock sentiment |
-| X33 | Change in queue sentiment |
-| X34 | Change in price sentiment |
-| X35 | Change in service sentiment |
-
-Temporal sentiment change is computed as the mean polarity of the newer chronological half minus that of the older chronological half for aspect-specific reviews.
-
-A zero value in X27–X30 or X32–X35 may represent neutral sentiment, no review mentioning the aspect, or insufficient temporal evidence. It should not automatically be interpreted as observed neutrality.
-
----
-
-## Review Corpus
-
-After duplicate removal:
-
-| Brand | Deduplicated reviews | Outlets linked to reviews |
-|---|---:|---:|
-| Alfamart | 118,604 | 3,642 |
-| Indomaret | 74,437 | 3,621 |
-
-For sentiment-model development, up to 1,500 non-empty reviews per brand were manually labeled into negative, neutral, and positive classes using stratified rating groups.
-
-Selected sentiment models:
-
-- **Alfamart:** fine-tuned IndoBERT
-- **Indomaret:** fine-tuned IndoRoBERTa
-
-Model-family selection was based on **validation macro-F1**. The held-out test set was used only after model selection.
-
----
-
-## Spatial Validation and Leakage Control
-
-The grid is grouped into **7,278 non-overlapping 1 × 1 km spatial blocks**.
-
-| Partition | Blocks | Alfamart grids | Alfamart positives | Indomaret grids | Indomaret positives |
-|---|---:|---:|---:|---:|---:|
-| Development | 5,822 | 548,111 | 2,904 | 548,272 | 2,785 |
-| Untouched spatial holdout | 1,456 | 137,207 | 728 | 137,046 | 696 |
-
-Dynamic predictors **X26–X35** are reconstructed within each spatial split. For positive training grids, leave-one-grid-out logic removes the query grid's own target-brand outlet information before constructing dynamic features.
-
----
-
-## Model Development and Evaluation
-
-Two models are compared:
-
-- **XGBoost** — global gradient-boosted tree model
-- **GeoXGBoost** — spatially local/global gradient-boosted model
-
-The complete **X1–X35** configuration is optimized separately for each brand–algorithm combination using **Optuna** with five-fold spatial cross-validation on the development set.
-
-### Metric roles
-
-- **Average Precision (AP)** is the **Optuna tuning objective**.
-- **Recall@Top-K** is the **primary final screening metric** on the untouched spatial holdout.
-- **Precision@Top-K** is a complementary measure of positive concentration within the screened subset.
-- **ROC-AUC** is a complementary discrimination metric.
-
-For the final screening interpretation, **Recall@5%** measures the proportion of all positive holdout grids recovered within the highest-ranked 5% of evaluation grids.
-
----
-
-## Candidate Ranking
-
-Candidate eligibility is applied **after full-grid scoring**.
-
-A grid is eligible when:
-
-1. it is a background grid (`target = 0`); and
-2. its centroid is at least **250 m** from the nearest existing outlet of the same brand.
-
-The 250 m rule is a screening exclusion distance, **not** an estimated cannibalization threshold.
-
-Eligible grids are ranked into exact nested percentile tiers:
-
-- **Top 1%**
-- **Top 5%**
-- **Top 10%**
-
-These tiers are relative rankings, not absolute feasibility classes.
-
-| Brand | Top 1% | Top 5% | Top 10% |
-|---|---:|---:|---:|
-| Alfamart | 6,233 | 31,161 | 62,322 |
-| Indomaret | 6,259 | 31,295 | 62,589 |
-
-Tier sizes are the same for XGBoost and GeoXGBoost within each brand because the same eligible-grid pool is used. The selected **locations** differ between algorithms.
-
----
-
-## Model Comparison Outputs
-
-The comparison GeoPackages are intended for spatial agreement analysis:
-
-```text
-data/alfamart_xgboost_vs_geoxgboost_x1_x35_comparison.gpkg
-data/indomaret_xgboost_vs_geoxgboost_x1_x35_comparison.gpkg
-```
-
-They support comparison of grids selected by both models, XGBoost only, or GeoXGBoost only. This is useful for studying **recommendation morphology and spatial agreement**, which are conceptually different from predictive performance.
-
----
-
-## Explainability
-
-- **XGBoost:** direct TreeSHAP.
-- **GeoXGBoost:** validated XGBoost surrogate followed by surrogate SHAP.
-
-Direct XGBoost SHAP values and GeoXGBoost surrogate SHAP values should therefore not be treated as identical explanation objects.
-
----
-
-## Understanding the Model Score
-
-The model score is a **relative ranking score** describing similarity to feature patterns associated with the observed outlet network.
-
-It is **not**:
-
-- a probability that a new store will open;
-- a probability of commercial success;
-- a revenue, sales, footfall, or profit forecast;
-- a parcel-level feasibility result;
-- a replacement for field survey and business due diligence.
-
-Recommended grids should be followed by field verification, parcel availability assessment, zoning/legal review, access and visibility checks, rent assessment, flood-risk review, logistics assessment, and financial feasibility analysis.
-
----
-
-## Coordinate Reference Systems
-
-The modeling workflow primarily uses **EPSG:32748 (WGS 84 / UTM zone 48S)** for metric spatial analysis. Exported or web-facing layers may use **EPSG:4326**.
-
-Always verify the CRS stored in each GeoPackage before computing distances or buffers:
-
-```python
-import geopandas as gpd
-
-gdf = gpd.read_file("data/full_grid_xgboost_x1_x35_alfamart.gpkg")
-print(gdf.crs)
-```
-
----
-
-## Documentation
-
-- [`DATA_DICTIONARY.md`](DATA_DICTIONARY.md) — definitions and construction of X1–X35
-- [`REPRODUCE.md`](REPRODUCE.md) — methodology and reproduction notes
-- [`data/README.md`](data/README.md) — data-directory documentation
-- [`CITATION.cff`](CITATION.cff) — citation metadata
-- [`LICENSE`](LICENSE) — repository code license
-- [`LICENSE-DATA.md`](LICENSE-DATA.md) — data licensing and third-party attribution notes
-
----
-
-## Citation
-
-Until the journal article and archival DOI are finalized, please cite the repository as:
-
-```bibtex
-@dataset{nugroho2026ritelai,
-  author    = {Budi Prasetyo Nugroho and Alexander Agung Santoso Gunawan},
-  title     = {RitelAI: Integrating Geospatial Data and Consumer Sentiment for Retail Store Location Recommendation in Greater Jakarta},
-  year      = {2026},
-  publisher = {GitHub},
-  url       = {https://github.com/budioibud/ritel-ai}
-}
-```
-
-After a Zenodo DOI is issued, replace this citation with the archived dataset DOI.
-
----
-
-## Licensing and Third-Party Data
-
-Repository code and original documentation are covered by the licenses provided in this repository.
-
-Third-party source data and review-derived content remain subject to their original providers' licenses and terms. Do **not** assume that every third-party-derived record can automatically be relicensed under the repository's general data license.
-
-Before publicly redistributing cleaned review text or other source-derived records, verify the applicable provider terms and redistribution rights.
-
-See [`LICENSE-DATA.md`](LICENSE-DATA.md) for the intended attribution and licensing structure.
-
----
-
-## Contact
-
-**Budi Prasetyo Nugroho**  
-Email: `budioibud@gmail.com`
-
----
-
-## Disclaimer
-
-The repository is provided for research and spatial decision-support purposes. The authors accept no liability for commercial siting decisions made from these outputs.
-
-**Last updated:** 2026-09-20  
-**Repository:** https://github.com/budioibud/ritel-ai
+Cite the [repository](https://github.com/budioibud/ritel-ai) with the commit identifier used for your analysis. [CITATION.cff](CITATION.cff) provides machine-readable metadata. The [MIT license](LICENSE) covers repository code and documentation. [Data licensing and third-party terms](LICENSE-DATA.md) describe attribution and the limits on redistribution of source data.
